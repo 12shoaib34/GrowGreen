@@ -1,20 +1,64 @@
+import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-export default function App() {
+import { RootNavigator } from './src/core/navigation/RootNavigator';
+import { initDatabase } from './src/shared/storage/database';
+import { configureNotifications } from './src/shared/notifications/notificationService';
+import { ThemeProvider, useAppTheme } from './src/shared/theme/ThemeProvider';
+
+function AppShell() {
+  const { theme, mode } = useAppTheme();
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer
+      theme={{
+        dark: mode === 'dark',
+        colors: {
+          primary: theme.colors.primary,
+          background: theme.colors.background,
+          card: theme.colors.surface,
+          text: theme.colors.text,
+          border: theme.colors.border,
+          notification: theme.colors.accent,
+        },
+        fonts: {
+          regular: { fontFamily: theme.typography.fontFamily, fontWeight: '400' },
+          medium: { fontFamily: theme.typography.fontFamily, fontWeight: '500' },
+          bold: { fontFamily: theme.typography.fontFamily, fontWeight: '700' },
+          heavy: { fontFamily: theme.typography.fontFamily, fontWeight: '800' },
+        },
+      }}
+    >
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <RootNavigator />
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    async function bootstrap() {
+      await initDatabase();
+      configureNotifications();
+      setIsReady(true);
+    }
+
+    bootstrap();
+  }, []);
+
+  if (!isReady) {
+    return null;
+  }
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
