@@ -5,7 +5,7 @@ import { useAppTheme } from '../theme/ThemeProvider';
 
 type AppTextProps = PropsWithChildren<
   TextProps & {
-    variant?: 'title' | 'subtitle' | 'body' | 'caption';
+    variant?: 'display' | 'title' | 'subtitle' | 'body' | 'caption';
     muted?: boolean;
   }
 >;
@@ -31,6 +31,11 @@ export function AppText({ children, style, variant = 'body', muted = false, ...p
 const styles = StyleSheet.create({
   base: {
     letterSpacing: 0,
+  },
+  display: {
+    fontSize: 40,
+    fontWeight: '800',
+    lineHeight: 46,
   },
   title: {
     fontSize: 30,

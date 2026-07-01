@@ -1,10 +1,14 @@
 export type RootStackParamList = {
-  Home: undefined;
-  Plants: undefined;
+  MainTabs: undefined;
   AddPlant: undefined;
   PlantDetails: { plantId: string };
-  Tea: undefined;
   AddTea: undefined;
+};
+
+export type MainTabParamList = {
+  Home: undefined;
+  Plants: undefined;
+  Tea: undefined;
   Checklists: undefined;
   PlantInfo: undefined;
   Settings: undefined;
